@@ -1,0 +1,98 @@
+{
+  "name": "Clutch.co B2B Agency Lead Pipeline (AutoNest Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "weekly-trigger",
+      "name": "Weekly Lead Refresh",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nktquan~clutch-b2b-agency-lead-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search_and_detail\",\n  \"categoryPath\": \"developers\",\n  \"country\": \"us\",\n  \"minProjectSize\": \"25000\",\n  \"minRating\": 4.8,\n  \"excludeSponsored\": true,\n  \"maxItems\": 20\n}"
+      },
+      "id": "apify-clutch",
+      "name": "Fetch Clutch B2B Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.website || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "filter-website",
+      "name": "Has Official Website",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Lead Refresh": {
+      "main": [
+        [
+          {
+            "node": "Fetch Clutch B2B Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Clutch B2B Leads": {
+      "main": [
+        [
+          {
+            "node": "Has Official Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
